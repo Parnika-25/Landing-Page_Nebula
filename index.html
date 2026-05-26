@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nebula – AI Desktop Voice Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--neon:#00f5ff;--neon2:#7b2fff;--neon3:#ff2d78;--gold:#ffd700;--dark:#010207;--dark2:#050c14;--card:#080f1e;--card2:#0d1a30;--text:#e8f4fd;--muted:#4a7090}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--text);font-family:'Exo 2',sans-serif;overflow-x:hidden}
+
+/* ANIMATED BG */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* NEBULA GLOW BLOBS */
+.blob{position:fixed;border-radius:50%;filter:blur(120px);opacity:0.12;animation:blobMove 20s ease-in-out infinite;pointer-events:none;z-index:0}
+.blob1{width:600px;height:600px;background:var(--neon2);top:-200px;left:-200px;animation-delay:0s}
+.blob2{width:500px;height:500px;background:var(--neon);bottom:-200px;right:-100px;animation-delay:-7s}
+.blob3{width:400px;height:400px;background:var(--neon3);top:40%;left:40%;animation-delay:-14s}
+
+@keyframes blobMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,-40px) scale(1.1)}66%{transform:translate(-40px,60px) scale(0.9)}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(1,2,7,0.6);backdrop-filter:blur(30px);border-bottom:1px solid rgba(0,245,255,0.08)}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;background:linear-gradient(90deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:6px}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted);font-size:0.8rem;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:all 0.3s;font-weight:600;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--neon);transition:width 0.3s}
+.nav-links a:hover{color:var(--neon)}
+.nav-links a:hover::after{width:100%}
+.nav-btn{padding:0.5rem 1.5rem;border-radius:50px;background:linear-gradient(135deg,var(--neon),var(--neon2));color:#000;font-weight:700;font-size:0.8rem;text-decoration:none;letter-spacing:1px;font-family:'Orbitron',sans-serif;transition:all 0.3s;box-shadow:0 0 20px rgba(0,245,255,0.3)}
+.nav-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,245,255,0.5)}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem}
+
+/* HERO BADGE */
+.hero-badge{display:inline-flex;align-items:center;gap:0.6rem;background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.15);padding:0.5rem 1.5rem;border-radius:50px;font-size:0.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--neon);margin-bottom:2.5rem;animation:fadeDown 1s ease both}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--neon);animation:livePulse 1.5s infinite;box-shadow:0 0 8px var(--neon)}
+@keyframes livePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:0.5}}
+
+/* TITLE */
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(4rem,12vw,10rem);font-weight:900;line-height:0.9;margin-bottom:1rem;animation:fadeUp 1s ease 0.2s both;position:relative}
+.hero-title .line1{display:block;background:linear-gradient(135deg,#fff 0%,var(--neon) 40%,var(--neon2) 70%,var(--neon3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 40px rgba(0,245,255,0.3))}
+.hero-title .line2{display:block;font-size:0.25em;letter-spacing:0.8em;color:var(--muted);-webkit-text-fill-color:var(--muted);background:none;margin-top:0.5rem;font-weight:400}
+
+/* HERO ORB — GOD MODE */
+.orb-wrapper{position:relative;width:280px;height:280px;margin:2rem auto;animation:fadeUp 1s ease 0.4s both}
+.orb-core{width:200px;height:200px;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 30% 30%,rgba(0,245,255,0.9),rgba(123,47,255,0.6),rgba(255,45,120,0.3),transparent 70%);box-shadow:0 0 80px rgba(0,245,255,0.5),0 0 160px rgba(123,47,255,0.3),0 0 240px rgba(0,245,255,0.1),inset 0 0 60px rgba(0,245,255,0.2);animation:orbPulse 3s ease-in-out infinite;z-index:3}
+.orb-inner{position:absolute;top:50%;left:50%;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.9),rgba(0,245,255,0.8));box-shadow:0 0 40px rgba(255,255,255,0.8);animation:orbPulse 2s ease-in-out infinite reverse;z-index:4}
+.orb-ring{position:absolute;top:50%;left:50%;border-radius:50%;border:1px solid;transform:translate(-50%,-50%);animation:ringRotate 8s linear infinite}
+.orb-ring:nth-child(1){width:240px;height:240px;border-color:rgba(0,245,255,0.3);animation-duration:6s}
+.orb-ring:nth-child(2){width:270px;height:270px;border-color:rgba(123,47,255,0.2);animation-duration:10s;animation-direction:reverse}
+.orb-ring:nth-child(3){width:300px;height:300px;border-color:rgba(255,45,120,0.15);animation-duration:14s}
+.orb-ring:nth-child(4){width:340px;height:340px;border-color:rgba(0,245,255,0.08);animation-duration:18s;animation-direction:reverse}
+.orb-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 15px var(--neon);top:0;left:50%;transform:translateX(-50%);animation:dotOrbit 4s linear infinite}
+.orb-dot2{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--neon3);box-shadow:0 0 12px var(--neon3);top:50%;right:0;transform:translateY(-50%);animation:dotOrbit2 6s linear infinite}
+@keyframes orbPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes ringRotate{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes dotOrbit{from{transform:translateX(-50%) rotate(0deg) translateY(-120px) rotate(0deg)}to{transform:translateX(-50%) rotate(360deg) translateY(-120px) rotate(-360deg)}}
+@keyframes dotOrbit2{from{transform:translateY(-50%) rotate(0deg) translateX(135px) rotate(0deg)}to{transform:translateY(-50%) rotate(360deg) translateX(135px) rotate(-360deg)}}
+
+/* WAVEFORM */
+.waveform{display:flex;align-items:center;gap:4px;height:50px;margin:1.5rem 0;justify-content:center}
+.wave-bar{width:4px;border-radius:4px;background:linear-gradient(180deg,var(--neon),var(--neon2));animation:waveAnim 1.4s ease-in-out infinite;box-shadow:0 0 8px rgba(0,245,255,0.4)}
+@keyframes waveAnim{0%,100%{height:4px;opacity:0.4}50%{height:45px;opacity:1}}
+
+/* HERO DESC */
+.hero-desc{max-width:550px;font-size:1rem;color:#4a7090;line-height:1.9;margin-bottom:2.5rem;animation:fadeUp 1s ease 0.5s both}
+
+/* BUTTONS */
+.btn-group{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fadeUp 1s ease 0.6s both}
+.btn-primary{display:inline-flex;align-items:center;gap:0.8rem;padding:1.1rem 2.8rem;border-radius:50px;background:linear-gradient(135deg,var(--neon),var(--neon2));color:#000;font-weight:800;font-size:1rem;letter-spacing:1px;text-decoration:none;font-family:'Orbitron',sans-serif;transition:all 0.3s;box-shadow:0 0 40px rgba(0,245,255,0.35),0 8px 32px rgba(0,0,0,0.4);position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:left 0.5s}
+.btn-primary:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 0 60px rgba(0,245,255,0.6),0 12px 40px rgba(0,0,0,0.5)}
+.btn-primary:hover::before{left:100%}
+.btn-secondary{display:inline-flex;align-items:center;gap:0.8rem;padding:1.1rem 2.8rem;border-radius:50px;background:rgba(0,245,255,0.04);color:var(--neon);font-weight:600;font-size:1rem;letter-spacing:1px;text-decoration:none;border:1px solid rgba(0,245,255,0.2);transition:all 0.3s;backdrop-filter:blur(10px)}
+.btn-secondary:hover{background:rgba(0,245,255,0.1);transform:translateY(-4px);border-color:rgba(0,245,255,0.4);box-shadow:0 0 30px rgba(0,245,255,0.15)}
+
+/* STATS */
+.stats-bar{position:relative;z-index:1;display:flex;gap:0;justify-content:center;flex-wrap:wrap;border-top:1px solid rgba(0,245,255,0.06);border-bottom:1px solid rgba(0,245,255,0.06);background:rgba(0,245,255,0.015)}
+.stat{text-align:center;padding:2.5rem 3rem;border-right:1px solid rgba(0,245,255,0.06);flex:1;min-width:150px}
+.stat:last-child{border-right:none}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:2.2rem;font-weight:900;background:linear-gradient(90deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.stat-label{font-size:0.7rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:0.5rem}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:7rem 2rem}
+.section-tag{font-size:0.65rem;letter-spacing:5px;text-transform:uppercase;color:var(--neon);margin-bottom:0.8rem;display:block}
+.section-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:800;margin-bottom:1rem;line-height:1.15}
+.section-title em{font-style:normal;background:linear-gradient(90deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.section-sub{color:var(--muted);font-size:0.95rem;line-height:1.9;max-width:560px}
+
+/* COMMANDS GRID */
+.commands-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;max-width:1200px;margin:4rem auto 0}
+.command-card{background:var(--card);border:1px solid rgba(0,245,255,0.06);border-radius:20px;padding:2rem;transition:all 0.5s cubic-bezier(0.23,1,0.32,1);position:relative;overflow:hidden}
+.command-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--neon),transparent);opacity:0;transition:opacity 0.4s}
+.command-card::after{content:'';position:absolute;bottom:0;left:0;right:0;top:0;background:radial-gradient(circle at 50% 0%,rgba(0,245,255,0.04),transparent 70%);opacity:0;transition:opacity 0.4s}
+.command-card:hover{border-color:rgba(0,245,255,0.2);transform:translateY(-8px);box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 40px rgba(0,245,255,0.06)}
+.command-card:hover::before,.command-card:hover::after{opacity:1}
+.card-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.3rem}
+.card-title{font-family:'Orbitron',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:3px;margin-bottom:1.2rem;color:var(--text);text-transform:uppercase}
+.cmd-list{list-style:none;display:flex;flex-direction:column;gap:0.7rem}
+.cmd-item{display:flex;align-items:center;gap:0.8rem;font-size:0.85rem;line-height:1.5}
+.cmd-voice{display:inline-block;background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.15);border-radius:8px;padding:0.25rem 0.7rem;font-family:monospace;font-size:0.8rem;color:var(--neon);white-space:nowrap;flex-shrink:0}
+.cmd-desc{color:var(--muted);font-size:0.8rem}
+.card-icon.apps{background:rgba(0,245,255,0.08);color:var(--neon)}
+.card-icon.search{background:rgba(123,47,255,0.12);color:#a855f7}
+.card-icon.files{background:rgba(251,191,36,0.08);color:#fbbf24}
+.card-icon.volume{background:rgba(52,211,153,0.08);color:#34d399}
+.card-icon.bright{background:rgba(255,107,53,0.08);color:#ff6b35}
+.card-icon.time{background:rgba(255,45,120,0.08);color:var(--neon3)}
+.card-icon.screen{background:rgba(0,245,255,0.08);color:var(--neon)}
+.card-icon.power{background:rgba(255,50,50,0.08);color:#ff4444}
+.card-icon.minimize{background:rgba(168,85,247,0.08);color:#a855f7}
+
+/* FUTURE SECTION */
+.future-section{background:linear-gradient(180deg,var(--dark) 0%,#020b18 50%,var(--dark) 100%)}
+.future-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;max-width:1100px;margin:4rem auto 0}
+.future-card{background:var(--card);border:1px solid rgba(255,215,0,0.08);border-radius:20px;padding:2rem;position:relative;overflow:hidden;transition:all 0.4s}
+.future-card::before{content:'COMING SOON';position:absolute;top:1.2rem;right:1.2rem;font-size:0.55rem;letter-spacing:2px;color:var(--gold);border:1px solid rgba(255,215,0,0.3);border-radius:50px;padding:0.2rem 0.7rem;font-family:'Orbitron',sans-serif;opacity:0.7}
+.future-card:hover{border-color:rgba(255,215,0,0.2);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(255,215,0,0.05)}
+.future-icon{font-size:2.5rem;margin-bottom:1.2rem;display:block}
+.future-title{font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:0.8rem;text-transform:uppercase}
+.future-desc{color:var(--muted);font-size:0.85rem;line-height:1.7}
+.future-features{list-style:none;margin-top:1rem;display:flex;flex-direction:column;gap:0.4rem}
+.future-features li{font-size:0.8rem;color:#3a5a70;display:flex;align-items:center;gap:0.5rem}
+.future-features li::before{content:'→';color:var(--gold);opacity:0.5}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;max-width:1000px;margin:4rem auto 0;position:relative}
+.how-grid::before{content:'';position:absolute;top:40px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--neon),var(--neon2),var(--neon3),transparent);opacity:0.2}
+.how-step{text-align:center;padding:2rem 1rem;position:relative}
+.how-num{width:80px;height:80px;border-radius:50%;border:1px solid rgba(0,245,255,0.2);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:700;color:var(--neon);background:var(--card);position:relative;z-index:1;transition:all 0.3s}
+.how-step:hover .how-num{background:rgba(0,245,255,0.1);box-shadow:0 0 30px rgba(0,245,255,0.2);transform:scale(1.1)}
+.how-title{font-family:'Orbitron',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:2px;color:var(--text);margin-bottom:0.7rem;text-transform:uppercase}
+.how-desc{color:var(--muted);font-size:0.82rem;line-height:1.7}
+
+/* DOWNLOAD */
+.download-section{text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(0,245,255,0.04) 0%,transparent 60%);border-top:1px solid rgba(0,245,255,0.06)}
+.download-card{max-width:620px;margin:3rem auto 0;background:var(--card);border:1px solid rgba(0,245,255,0.12);border-radius:28px;padding:3.5rem;box-shadow:0 0 100px rgba(0,245,255,0.06),0 40px 80px rgba(0,0,0,0.5);position:relative;overflow:hidden}
+.download-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--neon),var(--neon2),transparent)}
+.version-badge{display:inline-block;background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.15);border-radius:50px;padding:0.4rem 1.2rem;font-size:0.7rem;letter-spacing:3px;color:var(--neon);margin-bottom:2rem;font-family:'Orbitron',sans-serif}
+.file-info{display:flex;justify-content:center;gap:2rem;margin:1.5rem 0;font-size:0.78rem;color:var(--muted)}
+.btn-download{display:inline-flex;align-items:center;gap:1rem;padding:1.3rem 3rem;border-radius:50px;background:linear-gradient(135deg,var(--neon),var(--neon2));color:#000;font-weight:800;font-size:1rem;letter-spacing:1px;text-decoration:none;font-family:'Orbitron',sans-serif;transition:all 0.3s;width:100%;justify-content:center;box-shadow:0 0 50px rgba(0,245,255,0.3),0 8px 32px rgba(0,0,0,0.4);position:relative;overflow:hidden}
+.btn-download::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);transition:left 0.6s}
+.btn-download:hover{transform:translateY(-4px);box-shadow:0 0 80px rgba(0,245,255,0.5),0 12px 40px rgba(0,0,0,0.5)}
+.btn-download:hover::before{left:100%}
+.download-note{margin-top:1.2rem;font-size:0.72rem;color:#2a4a60}
+
+/* REQUIREMENTS */
+.req-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;max-width:800px;margin:3rem auto 0}
+.req-item{background:var(--card);border:1px solid rgba(0,245,255,0.06);border-radius:16px;padding:1.5rem;display:flex;align-items:center;gap:1rem;transition:all 0.3s}
+.req-item:hover{border-color:rgba(0,245,255,0.15);transform:translateY(-3px)}
+.req-icon{font-size:1.8rem}
+.req-text strong{color:var(--text);display:block;font-size:0.9rem;margin-bottom:0.2rem}
+.req-text span{font-size:0.78rem;color:var(--muted)}
+
+/* FOOTER */
+footer{position:relative;z-index:1;text-align:center;padding:3rem 2rem;border-top:1px solid rgba(0,245,255,0.05)}
+.footer-logo{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:900;background:linear-gradient(90deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:6px;margin-bottom:1rem;display:block}
+.footer-links{display:flex;gap:2rem;justify-content:center;margin:1rem 0;list-style:none}
+.footer-links a{color:var(--muted);font-size:0.78rem;text-decoration:none;letter-spacing:2px;text-transform:uppercase;transition:color 0.3s}
+.footer-links a:hover{color:var(--neon)}
+.footer-copy{color:#1a3040;font-size:0.75rem;letter-spacing:1px;margin-top:1rem}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(50px);transition:all 0.9s cubic-bezier(0.23,1,0.32,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--dark)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--neon),var(--neon2));border-radius:2px}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem}
+  .nav-links,.nav-btn{display:none}
+  .commands-grid,.future-grid{grid-template-columns:1fr}
+  .how-grid{grid-template-columns:1fr 1fr}
+  .stat{padding:2rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="nav-logo">NEBULA</div>
+  <ul class="nav-links">
+    <li><a href="#commands">Commands</a></li>
+    <li><a href="#future">Roadmap</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#download">Download</a></li>
+  </ul>
+  <a href="https://github.com/Praveen-1810/NebulaCo/releases/download/1.1.0/Nebula.exe" class="nav-btn">⬇ Download</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge"><span class="live-dot"></span>AI Voice Assistant — Windows</div>
+
+  <h1 class="hero-title">
+    <span class="line1">NEBULA</span>
+    <span class="line2">SPEAK · CONTROL · AUTOMATE</span>
+  </h1>
+
+  <div class="orb-wrapper">
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-core"></div>
+    <div class="orb-inner"></div>
+    <div class="orb-dot"></div>
+    <div class="orb-dot2"></div>
+  </div>
+
+  <div class="waveform">
+    <div class="wave-bar" style="animation-delay:0s"></div>
+    <div class="wave-bar" style="animation-delay:0.1s"></div>
+    <div class="wave-bar" style="animation-delay:0.2s"></div>
+    <div class="wave-bar" style="animation-delay:0.3s"></div>
+    <div class="wave-bar" style="animation-delay:0.4s"></div>
+    <div class="wave-bar" style="animation-delay:0.5s"></div>
+    <div class="wave-bar" style="animation-delay:0.4s"></div>
+    <div class="wave-bar" style="animation-delay:0.3s"></div>
+    <div class="wave-bar" style="animation-delay:0.2s"></div>
+    <div class="wave-bar" style="animation-delay:0.1s"></div>
+    <div class="wave-bar" style="animation-delay:0s"></div>
+  </div>
+
+  <p class="hero-desc">The most intelligent desktop voice assistant for Windows. Control your entire PC with just your voice — no typing, no clicking, no limits.</p>
+
+  <div class="btn-group">
+    <a href="https://github.com/Praveen-1810/NebulaCo/releases/download/1.1.0/Nebula.exe" class="btn-primary">⬇ Download Nebula v1.1.0</a>
+    <a href="https://github.com/Praveen-1810/NebulaCo" class="btn-secondary">View on GitHub →</a>
+  </div>
+</section>
+
+<div class="stats-bar reveal">
+  <div class="stat"><div class="stat-num">25+</div><div class="stat-label">Voice Commands</div></div>
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Voice Controlled</div></div>
+  <div class="stat"><div class="stat-num">5s</div><div class="stat-label">Startup Time</div></div>
+  <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Forever</div></div>
+</div>
+
+<!-- COMMANDS -->
+<section id="commands" style="background:linear-gradient(180deg,var(--dark) 0%,#020b18 50%,var(--dark) 100%)">
+  <div style="text-align:center">
+    <span class="section-tag reveal">Voice Commands</span>
+    <h2 class="section-title reveal">Everything you can <em>say</em></h2>
+    <p class="section-sub reveal" style="margin:0 auto">Just speak these words — Nebula handles the rest instantly.</p>
+  </div>
+  <div class="commands-grid">
+
+    <div class="command-card reveal">
+      <div class="card-icon apps">📱</div>
+      <div class="card-title">App Control</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"open chrome"</span><span class="cmd-desc">Opens Google Chrome</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"open spotify"</span><span class="cmd-desc">Opens Spotify</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"launch notepad"</span><span class="cmd-desc">Opens Notepad</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"open chrome and notepad"</span><span class="cmd-desc">Opens multiple apps</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"close chrome"</span><span class="cmd-desc">Closes Chrome</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"close all"</span><span class="cmd-desc">Closes all apps</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"close everything"</span><span class="cmd-desc">Closes all apps</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon minimize">🗕</div>
+      <div class="card-title">Window Control</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"minimize"</span><span class="cmd-desc">Minimizes current window</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"minimize chrome"</span><span class="cmd-desc">Minimizes Chrome</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"minimize all"</span><span class="cmd-desc">Minimizes all windows</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"show desktop"</span><span class="cmd-desc">Shows the desktop</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"take me home"</span><span class="cmd-desc">Minimizes everything</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon search">🔍</div>
+      <div class="card-title">Search</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"search python tutorials"</span><span class="cmd-desc">Google search</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"find best laptops"</span><span class="cmd-desc">Google search</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"youtube lo-fi music"</span><span class="cmd-desc">YouTube search</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"youtube search coding"</span><span class="cmd-desc">YouTube search</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon files">📁</div>
+      <div class="card-title">Files and Folders</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"open downloads"</span><span class="cmd-desc">Opens Downloads folder</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"open documents"</span><span class="cmd-desc">Opens Documents folder</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"open desktop"</span><span class="cmd-desc">Opens Desktop folder</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"search file resume"</span><span class="cmd-desc">Finds a file</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"find file project"</span><span class="cmd-desc">Finds a file</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"search folder nebula"</span><span class="cmd-desc">Finds a folder</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon volume">🔊</div>
+      <div class="card-title">Volume Control</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"volume up"</span><span class="cmd-desc">Increases volume</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"increase volume"</span><span class="cmd-desc">Increases volume</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"volume down"</span><span class="cmd-desc">Decreases volume</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"decrease volume"</span><span class="cmd-desc">Decreases volume</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"mute"</span><span class="cmd-desc">Mutes audio</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"silent"</span><span class="cmd-desc">Mutes audio</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon bright">☀️</div>
+      <div class="card-title">Brightness Control</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"brightness up"</span><span class="cmd-desc">Increases brightness</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"brightness down"</span><span class="cmd-desc">Decreases brightness</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"brightness max"</span><span class="cmd-desc">Maximum brightness</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"full brightness"</span><span class="cmd-desc">Maximum brightness</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"dim"</span><span class="cmd-desc">Low brightness mode</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"brightness low"</span><span class="cmd-desc">Low brightness mode</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon time">⏰</div>
+      <div class="card-title">Time and Alarms</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"what time"</span><span class="cmd-desc">Tells current time</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"today"</span><span class="cmd-desc">Tells today's date</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"set timer 5 minutes"</span><span class="cmd-desc">Sets a 5 min timer</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"set timer five minutes"</span><span class="cmd-desc">Works with words too</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"set alarm for 7am"</span><span class="cmd-desc">Sets alarm for 7 AM</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"wake me up 6:30 pm"</span><span class="cmd-desc">Sets alarm for 6:30 PM</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon screen">📸</div>
+      <div class="card-title">Screen and Vision</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"take a screenshot"</span><span class="cmd-desc">Saves to desktop + clipboard</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"summarize this page"</span><span class="cmd-desc">AI summarizes screen</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"explain screen"</span><span class="cmd-desc">AI explains screen</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"extract text"</span><span class="cmd-desc">Copies all text on screen</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"what is on screen"</span><span class="cmd-desc">Reads screen content</span></li>
+      </ul>
+    </div>
+
+    <div class="command-card reveal">
+      <div class="card-icon power">⚡</div>
+      <div class="card-title">Power Control</div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-voice">"shutdown"</span><span class="cmd-desc">Shuts down — asks first</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"turn off"</span><span class="cmd-desc">Shuts down — asks first</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"restart"</span><span class="cmd-desc">Restarts — asks first</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"reboot"</span><span class="cmd-desc">Restarts — asks first</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"sleep mode"</span><span class="cmd-desc">Sleeps — asks first</span></li>
+        <li class="cmd-item"><span class="cmd-voice">"stop listening"</span><span class="cmd-desc">Stops Nebula</span></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- FUTURE UPDATES -->
+<section id="future" class="future-section">
+  <div style="text-align:center">
+    <span class="section-tag reveal">Roadmap</span>
+    <h2 class="section-title reveal">What's <em>coming next</em></h2>
+    <p class="section-sub reveal" style="margin:0 auto">Nebula is evolving. Here's what's being built for future releases.</p>
+  </div>
+  <div class="future-grid">
+
+    <div class="future-card reveal">
+      <span class="future-icon">🖥️</span>
+      <div class="future-title">Futuristic UI</div>
+      <div class="future-desc">A stunning sci-fi holographic interface with live voice waveforms, animated orb, and real-time command display.</div>
+      <ul class="future-features">
+        <li>Animated hologram orb</li>
+        <li>Live voice waveform</li>
+        <li>Neon cyberpunk theme</li>
+        <li>System tray integration</li>
+      </ul>
+    </div>
+
+    <div class="future-card reveal">
+      <span class="future-icon">💬</span>
+      <div class="future-title">Chit Chat Mode</div>
+      <div class="future-desc">Talk to Nebula like a real assistant. Ask anything, get jokes, news, translations and general conversations powered by AI.</div>
+      <ul class="future-features">
+        <li>Ask any question</li>
+        <li>Tell jokes and stories</li>
+        <li>English + Telugu chat</li>
+        <li>Powered by Gemini AI</li>
+      </ul>
+    </div>
+
+    <div class="future-card reveal">
+      <span class="future-icon">💻</span>
+      <div class="future-title">Code Helper</div>
+      <div class="future-desc">Voice-powered coding assistant. Explain code, generate functions, fix bugs and answer programming questions hands-free.</div>
+      <ul class="future-features">
+        <li>Explain selected code</li>
+        <li>Generate code snippets</li>
+        <li>Debug assistance</li>
+        <li>Multi-language support</li>
+      </ul>
+    </div>
+
+    <div class="future-card reveal">
+      <span class="future-icon">🎙️</span>
+      <div class="future-title">Multiple Voices</div>
+      <div class="future-desc">Choose your perfect AI voice. From professional to friendly, pick the voice that fits your personality and workflow.</div>
+      <ul class="future-features">
+        <li>10+ voice options</li>
+        <li>Male and female voices</li>
+        <li>Speed and pitch control</li>
+        <li>Telugu voice support</li>
+      </ul>
+    </div>
+
+    <div class="future-card reveal">
+      <span class="future-icon">⚙️</span>
+      <div class="future-title">Open Setup</div>
+      <div class="future-desc">A simple setup wizard to configure Nebula your way — microphone selection, wake phrase, API keys and preferences.</div>
+      <ul class="future-features">
+        <li>Visual setup wizard</li>
+        <li>Mic auto-detection</li>
+        <li>Custom wake phrase</li>
+        <li>Easy API key setup</li>
+      </ul>
+    </div>
+
+    <div class="future-card reveal">
+      <span class="future-icon">🌐</span>
+      <div class="future-title">Telugu Language</div>
+      <div class="future-desc">Full Telugu voice command support. Speak in Telugu and Nebula understands and responds in your native language.</div>
+      <ul class="future-features">
+        <li>Telugu voice commands</li>
+        <li>Auto language detection</li>
+        <li>Reply in same language</li>
+        <li>Telugu + English mixed</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div style="text-align:center">
+    <span class="section-tag reveal">Process</span>
+    <h2 class="section-title reveal">How <em>Nebula</em> works</h2>
+    <p class="section-sub reveal" style="margin:0 auto">Five steps from your voice to action — all in under 5 seconds.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-step reveal">
+      <div class="how-num">01</div>
+      <div class="how-title">You Speak</div>
+      <div class="how-desc">Nebula listens using silence-based detection — only records when you're talking.</div>
+    </div>
+    <div class="how-step reveal">
+      <div class="how-num">02</div>
+      <div class="how-title">Transcribed</div>
+      <div class="how-desc">AssemblyAI converts your voice to text with industry-leading accuracy.</div>
+    </div>
+    <div class="how-step reveal">
+      <div class="how-num">03</div>
+      <div class="how-title">Understood</div>
+      <div class="how-desc">NLP engine parses your intent and maps it to the exact right action.</div>
+    </div>
+    <div class="how-step reveal">
+      <div class="how-num">04</div>
+      <div class="how-title">Executed</div>
+      <div class="how-desc">Nebula controls Windows directly — apps, settings, files and more.</div>
+    </div>
+    <div class="how-step reveal">
+      <div class="how-num">05</div>
+      <div class="how-title">Responds</div>
+      <div class="how-desc">You get a natural voice confirmation that your command was done.</div>
+    </div>
+  </div>
+</section>
+
+<!-- REQUIREMENTS -->
+<section style="background:var(--dark2)">
+  <div style="text-align:center">
+    <span class="section-tag reveal">System Requirements</span>
+    <h2 class="section-title reveal">What you <em>need</em></h2>
+  </div>
+  <div class="req-grid">
+    <div class="req-item reveal"><div class="req-icon">🖥️</div><div class="req-text"><strong>Windows 10/11</strong><span>64-bit required</span></div></div>
+    <div class="req-item reveal"><div class="req-icon">🎤</div><div class="req-text"><strong>Microphone</strong><span>Any USB or built-in</span></div></div>
+    <div class="req-item reveal"><div class="req-icon">🌐</div><div class="req-text"><strong>Internet</strong><span>For speech recognition</span></div></div>
+    <div class="req-item reveal"><div class="req-icon">💾</div><div class="req-text"><strong>500MB RAM</strong><span>Minimum required</span></div></div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="download-section" id="download">
+  <span class="section-tag reveal">Get Started</span>
+  <h2 class="section-title reveal">Download <em>Nebula</em></h2>
+  <p class="section-sub reveal" style="margin:0 auto">Free forever. Just download, run and speak.</p>
+  <div class="download-card reveal">
+    <div class="version-badge">v1.1.0 — Latest Release</div>
+    <div class="waveform" style="margin:1.5rem 0">
+      <div class="wave-bar" style="animation-delay:0s"></div>
+      <div class="wave-bar" style="animation-delay:0.1s"></div>
+      <div class="wave-bar" style="animation-delay:0.2s"></div>
+      <div class="wave-bar" style="animation-delay:0.3s"></div>
+      <div class="wave-bar" style="animation-delay:0.2s"></div>
+      <div class="wave-bar" style="animation-delay:0.1s"></div>
+      <div class="wave-bar" style="animation-delay:0s"></div>
+    </div>
+    <div class="file-info">
+      <span>📦 ~300MB</span>
+      <span>🪟 Windows Only</span>
+      <span>✅ Free Forever</span>
+    </div>
+    <a href="https://github.com/Praveen-1810/NebulaCo/releases/download/1.1.0/Nebula.exe" class="btn-download">⬇ Download Nebula.exe — v1.1.0</a>
+    <div class="download-note">By downloading you agree to use responsibly. Internet required for voice recognition.</div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-logo">NEBULA</span>
+  <ul class="footer-links">
+    <li><a href="https://github.com/Praveen-1810/NebulaCo">GitHub</a></li>
+    <li><a href="#commands">Commands</a></li>
+    <li><a href="#future">Roadmap</a></li>
+    <li><a href="#download">Download</a></li>
+  </ul>
+  <div class="footer-copy">Built with love by Praveen-1810 · Nebula AI Desktop Assistant · 2026</div>
+</footer>
+
+<script>
+// PARTICLE CANVAS
+const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');
+let W,H,particles=[];
+
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+
+class Particle{
+  constructor(){this.reset()}
+  reset(){
+    this.x=Math.random()*W;this.y=Math.random()*H;
+    this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3;
+    this.r=Math.random()*1.5+0.3;
+    this.life=Math.random()*400+200;this.age=0;
+    this.colors=['rgba(0,245,255,','rgba(123,47,255,','rgba(255,45,120,'];
+    this.color=this.colors[Math.floor(Math.random()*3)];
+    this.o=Math.random()*0.4+0.1;
+  }
+  update(){this.x+=this.vx;this.y+=this.vy;this.age++;if(this.age>this.life||this.x<0||this.x>W||this.y<0||this.y>H)this.reset()}
+  draw(){
+    const fade=1-this.age/this.life;
+    ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=this.color+(this.o*fade)+')';ctx.fill();
+  }
+}
+
+// Stars
+const stars=Array.from({length:200},()=>({
+  x:Math.random()*2000,y:Math.random()*2000,
+  r:Math.random()*1.2+0.1,
+  o:Math.random(),t:Math.random()*Math.PI*2,
+  s:Math.random()*0.008+0.002
+}));
+
+for(let i=0;i<60;i++)particles.push(new Particle());
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // Nebula gradients
+  let g=ctx.createRadialGradient(W*0.2,H*0.3,0,W*0.2,H*0.3,W*0.5);
+  g.addColorStop(0,'rgba(123,47,255,0.04)');g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  g=ctx.createRadialGradient(W*0.8,H*0.7,0,W*0.8,H*0.7,W*0.4);
+  g.addColorStop(0,'rgba(0,245,255,0.03)');g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  // Stars
+  stars.forEach(s=>{
+    s.t+=s.s;
+    const a=s.o*(0.3+0.7*Math.sin(s.t));
+    ctx.beginPath();ctx.arc(s.x%W,s.y%H,s.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.fill();
+  });
+
+  // Particles + connections
+  particles.forEach(p=>{p.update();p.draw()});
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle='rgba(0,245,255,'+(0.06*(1-d/120))+')';ctx.lineWidth=0.5;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+// SCROLL REVEAL
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})
+},{threshold:0.08,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal').forEach(r=>observer.observe(r));
+
+// SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target)target.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
